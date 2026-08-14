@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>TripNest - Select Seats</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/tripnest.css}"
+          href="/css/tripnest.css">
+
+    <style>
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #f6f8fb;
+            margin: 0;
+            color: #172033;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 22px;
+            margin: 16px 0;
+            box-shadow: 0 5px 18px rgba(0,0,0,.07);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 11px;
+            border: 1px solid #d8deea;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        input,
+        select {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #5b2be0;
+            color: #ffffff;
+            border: 0;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: .9;
+        }
+
+        a {
+            color: #5b2be0;
+            text-decoration: none;
+        }
+
+        .muted {
+            color: #667085;
+        }
+
+        .danger {
+            background: #dc3545;
+        }
+
+        .success {
+            color: #147a42;
+        }
+
+        .nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        /* ==============================
+           SEAT LAYOUT
+        ============================== */
+
+        .seats {
+            display: grid;
+            grid-template-columns:
+                repeat(4, 70px);
+
+            gap: 10px;
+
+            margin: 20px 0;
+        }
+
+        .seat input {
+            display: none;
+        }
+
+        .seat label {
+            display: block;
+
+            padding: 14px;
+
+            background: #e8ecf5;
+
+            text-align: center;
+
+            border-radius: 9px;
+
+            cursor: pointer;
+
+            user-select: none;
+        }
+
+        .seat input:checked + label {
+            background: #5b2be0;
+            color: #ffffff;
+        }
+
+        .seat input:disabled + label {
+            background: #555555;
+            color: #ffffff;
+            cursor: not-allowed;
+        }
+
+        .schedule-info {
+            background: #f8fafc;
+
+            padding: 16px;
+
+            border-radius: 10px;
+
+            margin: 15px 0;
+        }
+
+        .schedule-info h1 {
+            margin-top: 0;
+        }
+
+        .error-message {
+            background: #fff1f2;
+
+            color: #be123c;
+
+            padding: 12px;
+
+            border-radius: 8px;
+
+            margin-bottom: 15px;
+        }
+
+        .offer-section {
+            margin: 18px 0;
+        }
+
+        .offer-section label {
+            display: block;
+
+            margin-bottom: 7px;
+        }
+
+        .offer-section input {
+            max-width: 400px;
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                margin: 20px auto;
+                padding: 0 12px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .seats {
+                grid-template-columns:
+                    repeat(4, 55px);
+
+                gap: 8px;
+            }
+
+            .seat label {
+                padding: 12px 5px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body class="app-body">
+
+
+<div class="container">
+
+
+    <!-- ==========================================
+         NAVIGATION
+    =========================================== -->
+
+    <div class="nav">
+
+        <a th:href="@{/search}">
+            Search
+        </a>
+
+        <a th:href="@{/my-bookings}">
+            My Bookings
+        </a>
+
+    </div>
+
+
+    <!-- ==========================================
+         MAIN CARD
+    =========================================== -->
+
+    <div class="card">
+
+
+        <!-- ======================================
+             ERROR
+        ======================================= -->
+
+        <div
+                th:if="${error}"
+                class="error-message"
+                th:text="${error}">
+        </div>
+
+
+        <!-- ======================================
+             SCHEDULE INFORMATION
+        ======================================= -->
+
+        <div class="schedule-info">
+
+
+            <!-- BUS NAME -->
+
+            <h1
+                    th:text="${schedule.bus.busName}">
+                TripNest Express
+            </h1>
+
+
+            <!-- BUS NUMBER -->
+
+            <p>
+
+                <strong>
+                    Bus:
+                </strong>
+
+                <span
+                        th:text="${schedule.bus.busNumber}">
+                    TS09AB1234
+                </span>
+
+            </p>
+
+
+            <!-- ROUTE -->
+
+            <p>
+
+                <strong>
+                    Route:
+                </strong>
+
+                <span
+                        th:text="${schedule.route.sourceCity.name
+                        + ' → '
+                        + schedule.route.destinationCity.name}">
+                    Hyderabad → Bengaluru
+                </span>
+
+            </p>
+
+
+            <!-- DATE -->
+
+            <p>
+
+                <strong>
+                    Date:
+                </strong>
+
+                <span
+                        th:text="${schedule.departureDate}">
+                    2026-08-14
+                </span>
+
+            </p>
+
+
+            <!-- TIME -->
+
+            <p>
+
+                <strong>
+                    Departure:
+                </strong>
+
+                <span
+                        th:text="${schedule.departureTime}">
+                    21:00
+                </span>
+
+            </p>
+
+
+            <p>
+
+                <strong>
+                    Arrival:
+                </strong>
+
+                <span
+                        th:text="${schedule.arrivalTime}">
+                    07:30
+                </span>
+
+            </p>
+
+
+            <!-- FARE -->
+
+            <p>
+
+                <strong>
+                    Fare:
+                </strong>
+
+                <span>
+                    ₹
+                </span>
+
+                <span
+                        th:text="${schedule.fare}">
+                    999
+                </span>
+
+                <span>
+                    / seat
+                </span>
+
+            </p>
+
+
+        </div>
+
+
+        <!-- ======================================
+             SEAT BOOKING FORM
+        ======================================= -->
+
+        <form
+                th:action="@{/booking/create}"
+                method="post">
+
+
+            <!-- ==================================
+                 CSRF
+            =================================== -->
+
+            <input
+                    type="hidden"
+                    th:name="${_csrf.parameterName}"
+                    th:value="${_csrf.token}">
+
+
+            <!-- ==================================
+                 SCHEDULE ID
+            =================================== -->
+
+            <input
+                    type="hidden"
+                    name="scheduleId"
+                    th:value="${schedule.id}">
+
+
+            <!-- ==================================
+                 SEAT SELECTION
+            =================================== -->
+
+            <h2>
+                Select Your Seats
+            </h2>
+
+
+            <p class="muted">
+
+                Select one or more available seats.
+
+                Grey seats are already booked.
+
+            </p>
+
+
+            <div class="seats">
+
+
+                <div
+                        th:each="seat : ${seats}"
+                        class="seat">
+
+
+                    <!-- SEAT CHECKBOX -->
+
+                    <input
+                            type="checkbox"
+                            name="seatIds"
+                            th:id="${'seat-' + seat.id}"
+                            th:value="${seat.id}"
+                            th:disabled="${#lists.contains(bookedSeatIds, seat.id)}">
+
+
+                    <!-- SEAT LABEL -->
+
+                    <label
+                            th:for="${'seat-' + seat.id}"
+                            th:text="${seat.seatNumber}">
+
+                        A1
+
+                    </label>
+
+
+                </div>
+
+
+            </div>
+
+
+            <!-- ==================================
+                 OFFER CODE
+            =================================== -->
+
+            <div class="offer-section">
+
+
+                <label for="offerCode">
+
+                    <b>
+                        Coupon / Offer Code
+                    </b>
+
+                </label>
+
+
+                <input
+                        id="offerCode"
+                        type="text"
+                        name="offerCode"
+                        th:value="${enteredOfferCode}"
+                        placeholder="e.g. WELCOME100">
+
+
+            </div>
+
+
+            <!-- ==================================
+                 INFORMATION
+            =================================== -->
+
+            <p class="muted">
+
+                Select one or more seats.
+
+                The coupon is validated against the
+                selected seats and schedule fare.
+
+            </p>
+
+
+            <!-- ==================================
+                 SUBMIT
+            =================================== -->
+
+            <button
+                    type="submit">
+
+                Continue
+
+            </button>
+
+
+        </form>
+
+
+    </div>
+
+
+</div>
+
+
+<script
+        th:src="@{/js/tripnest.js}"
+        src="/js/tripnest.js">
+</script>
+
+
+</body>
+
+</html>

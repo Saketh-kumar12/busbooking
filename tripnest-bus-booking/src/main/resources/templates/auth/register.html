@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>TripNest - Register</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+
+            min-height: 100vh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-family: Arial, sans-serif;
+
+            background: #f5f3ff;
+        }
+
+        .container {
+            width: 500px;
+            max-width: 92%;
+
+            background: white;
+
+            padding: 35px;
+
+            border-radius: 16px;
+
+            box-shadow:
+                0 10px 30px rgba(0,0,0,0.10);
+        }
+
+        h1 {
+            text-align: center;
+
+            color: #5b2be0;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+
+            margin-bottom: 25px;
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .group {
+            flex: 1;
+
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+
+            margin-bottom: 6px;
+
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+
+            padding: 11px;
+
+            border: 1px solid #ddd;
+
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+
+            padding: 13px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: #5b2be0;
+
+            color: white;
+
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .error {
+            background: #ffe5e5;
+
+            color: #b00020;
+
+            padding: 10px;
+
+            margin-bottom: 15px;
+
+            border-radius: 7px;
+        }
+
+        .login {
+            text-align: center;
+
+            margin-top: 20px;
+        }
+
+        .login a {
+            color: #5b2be0;
+
+            font-weight: bold;
+
+            text-decoration: none;
+        }
+
+        @media(max-width: 550px) {
+
+            .row {
+                flex-direction: column;
+
+                gap: 0;
+            }
+
+        }
+
+    </style>
+
+<link rel="stylesheet" th:href="@{/css/tripnest.css}" href="/css/tripnest.css">
+</head>
+
+<body class="app-body">
+
+<div class="container">
+
+    <h1>
+        Create Account
+    </h1>
+
+    <div class="subtitle">
+        Start your journey with TripNest
+    </div>
+
+    <div
+            th:if="${error}"
+            class="error"
+            th:text="${error}">
+    </div>
+
+    <form
+            th:action="@{/register}"
+            method="post">
+
+        <div class="row">
+
+            <div class="group">
+
+                <label>
+                    First Name
+                </label>
+
+                <input
+                        type="text"
+                        name="firstName"
+                        required>
+
+            </div>
+
+            <div class="group">
+
+                <label>
+                    Last Name
+                </label>
+
+                <input
+                        type="text"
+                        name="lastName"
+                        required>
+
+            </div>
+
+        </div>
+
+        <div class="group">
+
+            <label>
+                Email
+            </label>
+
+            <input
+                    type="email"
+                    name="email"
+                    required>
+
+        </div>
+
+        <div class="group">
+
+            <label>
+                Phone
+            </label>
+
+            <input
+                    type="tel"
+                    name="phone"
+                    required>
+
+        </div>
+
+        <div class="group">
+
+            <label>
+                Password
+            </label>
+
+            <input
+                    type="password"
+                    name="password"
+                    minlength="8"
+                    required>
+
+        </div>
+
+        <input
+                type="hidden"
+                th:name="${_csrf.parameterName}"
+                th:value="${_csrf.token}">
+
+        <button type="submit">
+            CREATE ACCOUNT
+        </button>
+
+    </form>
+
+    <div class="login">
+
+        Already have an account?
+
+        <a th:href="@{/login}">
+            Login
+        </a>
+
+    </div>
+
+</div>
+
+<script th:src="@{/js/tripnest.js}" src="/js/tripnest.js"></script>
+</body>
+
+</html>

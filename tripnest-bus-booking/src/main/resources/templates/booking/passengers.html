@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TripNest</title><style>
+body{font-family:Inter,Arial,sans-serif;background:#f6f8fb;margin:0;color:#172033}
+.container{max-width:1100px;margin:35px auto;padding:0 18px}
+.card{background:#fff;border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 5px 18px rgba(0,0,0,.07)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+input,select,button{padding:11px;border:1px solid #d8deea;border-radius:8px;font:inherit}
+input,select{width:100%;box-sizing:border-box}button{background:#5b2be0;color:#fff;border:0;cursor:pointer}
+a{color:#5b2be0;text-decoration:none}.muted{color:#667085}.danger{background:#dc3545}.success{color:#147a42}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #eee}
+.seats{display:grid;grid-template-columns:repeat(4,70px);gap:10px;margin:20px 0}.seat input{display:none}.seat label{display:block;padding:14px;background:#e8ecf5;text-align:center;border-radius:9px;cursor:pointer}.seat input:checked+label{background:#5b2be0;color:#fff}.seat.booked label{background:#555;color:#fff;cursor:not-allowed}
+.nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+</style><link rel="stylesheet" th:href="@{/css/tripnest.css}" href="/css/tripnest.css">
+</head><body class="app-body"><div class="container"><div class="card"><h1>Passenger details</h1><p>Booking: <b th:text="${booking.bookingCode}"></b></p>
+<form th:action="@{'/booking/'+${booking.id}+'/passengers'}" method="post">
+<div th:each="bs,stat:${seats}" class="card"><h3>Seat <span th:text="${bs.seat.seatNumber}"></span></h3><input type="hidden" name="seatId" th:value="${bs.id}">
+<div class="grid"><input name="fullName" placeholder="Full name" required><input type="number" name="age" min="1" max="120" placeholder="Age" required><select name="gender" required><option th:each="g:${genders}" th:value="${g}" th:text="${g}"></option></select><input name="mobile" pattern="[6-9][0-9]{9}" placeholder="Mobile" required><input type="email" name="email" placeholder="Email"></div></div>
+<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button>Continue to payment</button></form></div></div><script th:src="@{/js/tripnest.js}" src="/js/tripnest.js"></script>
+</body></html>

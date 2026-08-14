@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>TripNest - Access Denied</title>
+
+    <style>
+
+        body {
+            margin: 0;
+
+            min-height: 100vh;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            font-family: Arial, sans-serif;
+
+            background: #f5f3ff;
+        }
+
+        .box {
+            text-align: center;
+
+            background: white;
+
+            padding: 50px;
+
+            border-radius: 16px;
+
+            box-shadow:
+                0 10px 30px rgba(0,0,0,0.10);
+        }
+
+        h1 {
+            font-size: 70px;
+
+            margin: 0;
+
+            color: #5b2be0;
+        }
+
+        h2 {
+            margin-top: 5px;
+        }
+
+        p {
+            color: #666;
+        }
+
+        a {
+            display: inline-block;
+
+            margin-top: 15px;
+
+            padding: 12px 25px;
+
+            background: #5b2be0;
+
+            color: white;
+
+            text-decoration: none;
+
+            border-radius: 7px;
+        }
+
+    </style>
+
+<link rel="stylesheet" th:href="@{/css/tripnest.css}" href="/css/tripnest.css">
+</head>
+
+<body class="app-body">
+
+<div class="box">
+
+    <h1>403</h1>
+
+    <h2>Access Denied</h2>
+
+    <p>
+        You don't have permission to access this page.
+    </p>
+
+    <a th:href="@{/}">
+        Go Home
+    </a>
+
+</div>
+
+<script th:src="@{/js/tripnest.js}" src="/js/tripnest.js"></script>
+</body>
+
+</html>

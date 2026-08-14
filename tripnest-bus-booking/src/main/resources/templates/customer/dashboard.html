@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>TripNest Admin Dashboard</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/tripnest.css}"
+          href="/css/tripnest.css">
+
+    <style>
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            color: #172033;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .nav a {
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .muted {
+            color: #667085;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, .06);
+            margin: 16px 0;
+        }
+
+        .metric h2 {
+            margin: 8px 0;
+            font-size: 28px;
+        }
+
+        .metric p {
+            margin: 0;
+            color: #667085;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 11px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        th {
+            font-size: 13px;
+            color: #667085;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: 0;
+            border-radius: 8px;
+            background: #4f46e5;
+            color: white;
+            cursor: pointer;
+        }
+
+        a.btn {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #4f46e5;
+            color: #fff;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .bar {
+            height: 10px;
+            background: #e9edf5;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .bar span {
+            display: block;
+            height: 100%;
+            background: #4f46e5;
+        }
+
+        .empty {
+            color: #667085;
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media (max-width: 900px) {
+
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body class="app-body admin-page">
+
+<div class="container">
+
+    <!-- =====================================================
+         NAVIGATION
+         ===================================================== -->
+
+    <div class="nav">
+
+        <a th:href="@{/admin/dashboard}">
+            Dashboard
+        </a>
+
+        <a th:href="@{/admin/analytics}">
+            Analytics
+        </a>
+
+        <a th:href="@{/admin/cities}">
+            Cities
+        </a>
+
+        <a th:href="@{/admin/routes}">
+            Routes
+        </a>
+
+        <a th:href="@{/admin/buses}">
+            Buses
+        </a>
+
+        <a th:href="@{/admin/schedules}">
+            Schedules
+        </a>
+
+        <a th:href="@{/admin/bookings}">
+            Bookings
+        </a>
+
+        <a th:href="@{/admin/offers}">
+            Offers
+        </a>
+
+        <a th:href="@{/}">
+            User site
+        </a>
+
+    </div>
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="header">
+
+        <div>
+
+            <h1>
+                Operations Dashboard
+            </h1>
+
+            <p class="muted">
+                Current month performance
+            </p>
+
+        </div>
+
+        <a class="btn"
+           th:href="@{/admin/analytics}">
+
+            Open full analytics
+
+        </a>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+         ===================================================== -->
+
+    <div class="grid">
+
+        <div class="card metric">
+
+            <p>
+                Total bookings
+            </p>
+
+            <h2
+                th:text="${summary.totalBookings}">
+                0
+            </h2>
+
+        </div>
+
+
+        <div class="card metric">
+
+            <p>
+                Confirmed
+            </p>
+
+            <h2
+                th:text="${summary.confirmedBookings}">
+                0
+            </h2>
+
+        </div>
+
+
+        <div class="card metric">
+
+            <p>
+                Cancelled
+            </p>
+
+            <h2
+                th:text="${summary.cancelledBookings}">
+                0
+            </h2>
+
+        </div>
+
+
+        <div class="card metric">
+
+            <p>
+                Revenue
+            </p>
+
+            <h2>
+
+                ₹<span
+                    th:text="${summary.revenue}">
+                    0
+                </span>
+
+            </h2>
+
+        </div>
+
+
+        <div class="card metric">
+
+            <p>
+                Registered users
+            </p>
+
+            <h2
+                th:text="${summary.totalUsers}">
+                0
+            </h2>
+
+        </div>
+
+
+        <div class="card metric">
+
+            <p>
+                Active buses
+            </p>
+
+            <h2
+                th:text="${summary.activeBuses}">
+                0
+            </h2>
+
+        </div>
+
+
+        <div class="card metric">
+
+            <p>
+                Scheduled trips
+            </p>
+
+            <h2
+                th:text="${summary.activeSchedules}">
+                0
+            </h2>
+
+        </div>
+
+
+        <div class="card metric">
+
+            <p>
+                Seat utilization
+            </p>
+
+            <h2>
+
+                <span
+                    th:text="${summary.seatUtilization}">
+                    0
+                </span>%
+
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DAILY TREND + TOP ROUTES
+         ===================================================== -->
+
+    <div class="layout">
+
+
+        <!-- DAILY REVENUE -->
+
+        <div class="card">
+
+            <h2>
+                Daily revenue
+            </h2>
+
+            <table>
+
+                <thead>
+
+                <tr>
+
+                    <th>
+                        Date
+                    </th>
+
+                    <th>
+                        Bookings
+                    </th>
+
+                    <th>
+                        Revenue
+                    </th>
+
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr th:each="p : ${dailyTrend}">
+
+                    <td
+                        th:text="${p.label}">
+                        Date
+                    </td>
+
+                    <td
+                        th:text="${p.bookings}">
+                        0
+                    </td>
+
+                    <td>
+
+                        ₹<span
+                            th:text="${p.revenue}">
+                            0
+                        </span>
+
+                    </td>
+
+                </tr>
+
+
+                <tr th:if="${dailyTrend == null or #lists.isEmpty(dailyTrend)}">
+
+                    <td colspan="3"
+                        class="empty">
+
+                        No confirmed bookings yet.
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- TOP ROUTES -->
+
+        <div class="card">
+
+            <h2>
+                Top routes
+            </h2>
+
+            <table>
+
+                <thead>
+
+                <tr>
+
+                    <th>
+                        Route
+                    </th>
+
+                    <th>
+                        Bookings
+                    </th>
+
+                    <th>
+                        Revenue
+                    </th>
+
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr th:each="r : ${topRoutes}">
+
+                    <td
+                        th:text="${r.route}">
+                        Route
+                    </td>
+
+                    <td
+                        th:text="${r.bookings}">
+                        0
+                    </td>
+
+                    <td>
+
+                        ₹<span
+                            th:text="${r.revenue}">
+                            0
+                        </span>
+
+                    </td>
+
+                </tr>
+
+
+                <tr th:if="${topRoutes == null or #lists.isEmpty(topRoutes)}">
+
+                    <td colspan="3"
+                        class="empty">
+
+                        No route data yet.
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         BUS PERFORMANCE
+         ===================================================== -->
+
+    <div class="card">
+
+        <h2>
+            Bus performance
+        </h2>
+
+        <table>
+
+            <thead>
+
+            <tr>
+
+                <th>
+                    Bus
+                </th>
+
+                <th>
+                    Bookings
+                </th>
+
+                <th>
+                    Revenue
+                </th>
+
+                <th>
+                    Utilization
+                </th>
+
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr th:each="b : ${topBuses}">
+
+                <td
+                    th:text="${b.bus}">
+                    Bus
+                </td>
+
+                <td
+                    th:text="${b.bookings}">
+                    0
+                </td>
+
+                <td>
+
+                    ₹<span
+                        th:text="${b.revenue}">
+                        0
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <span
+                        th:text="${b.utilization}">
+                        0
+                    </span>%
+
+                    <div class="bar">
+
+                        <span
+                            th:style="'width:' + ${b.utilization} + '%'">
+                        </span>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+
+            <tr th:if="${topBuses == null or #lists.isEmpty(topBuses)}">
+
+                <td colspan="4"
+                    class="empty">
+
+                    No bus performance data yet.
+
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- =====================================================
+         LOGOUT
+         ===================================================== -->
+
+    <form
+        th:action="@{/logout}"
+        method="post">
+
+        <input
+            type="hidden"
+            th:name="${_csrf.parameterName}"
+            th:value="${_csrf.token}">
+
+        <button type="submit">
+            Logout
+        </button>
+
+    </form>
+
+</div>
+
+
+<script
+    th:src="@{/js/tripnest.js}"
+    src="/js/tripnest.js">
+</script>
+
+</body>
+
+</html>

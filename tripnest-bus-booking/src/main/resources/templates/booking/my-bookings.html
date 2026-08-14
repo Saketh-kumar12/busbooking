@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TripNest</title><style>
+body{font-family:Inter,Arial,sans-serif;background:#f6f8fb;margin:0;color:#172033}
+.container{max-width:1100px;margin:35px auto;padding:0 18px}
+.card{background:#fff;border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 5px 18px rgba(0,0,0,.07)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+input,select,button{padding:11px;border:1px solid #d8deea;border-radius:8px;font:inherit}
+input,select{width:100%;box-sizing:border-box}button{background:#5b2be0;color:#fff;border:0;cursor:pointer}
+a{color:#5b2be0;text-decoration:none}.muted{color:#667085}.danger{background:#dc3545}.success{color:#147a42}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #eee}
+.seats{display:grid;grid-template-columns:repeat(4,70px);gap:10px;margin:20px 0}.seat input{display:none}.seat label{display:block;padding:14px;background:#e8ecf5;text-align:center;border-radius:9px;cursor:pointer}.seat input:checked+label{background:#5b2be0;color:#fff}.seat.booked label{background:#555;color:#fff;cursor:not-allowed}
+.nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+</style><link rel="stylesheet" th:href="@{/css/tripnest.css}" href="/css/tripnest.css">
+</head><body class="app-body"><div class="container"><div class="nav"><a href="/">Home</a><a href="/search">Book a bus</a></div><h1>My bookings</h1><div th:if="${error}" class="card" th:text="${error}"></div>
+<div th:if="${#lists.isEmpty(bookings)}" class="card">You don't have any bookings yet.</div>
+<div th:each="b:${bookings}" class="card"><div class="grid"><div><h3 th:text="${b.bookingCode}"></h3><p th:text="${b.status}"></p></div><div><p th:text="${b.schedule.route.sourceCity.name+' → '+b.schedule.route.destinationCity.name}"></p><p th:text="${b.schedule.departureDate+' '+b.schedule.departureTime}"></p></div><div><p>₹ <span th:text="${b.totalAmount}"></span></p><p th:text="${b.ticketNumber}"></p></div><div><form th:if="${b.status.name() == 'CONFIRMED'}" th:action="@{'/my-bookings/'+${b.id}+'/cancel'}" method="post"><input name="reason" placeholder="Cancellation reason"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="danger">Cancel</button></form></div></div></div></div><script th:src="@{/js/tripnest.js}" src="/js/tripnest.js"></script>
+</body></html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>TripNest - Available Buses</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/tripnest.css}"
+          href="/css/tripnest.css">
+
+    <style>
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #f6f8fb;
+            margin: 0;
+            color: #172033;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 22px;
+            margin: 16px 0;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, .07);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 11px;
+            border: 1px solid #d8deea;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        input,
+        select {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #5b2be0;
+            color: #ffffff;
+            border: 0;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            opacity: .9;
+        }
+
+        a {
+            color: #5b2be0;
+            text-decoration: none;
+        }
+
+        .muted {
+            color: #667085;
+        }
+
+        .danger {
+            background: #dc3545;
+        }
+
+        .success {
+            color: #147a42;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .nav a {
+            font-weight: 600;
+        }
+
+        .bus-card {
+            transition: transform .2s ease,
+                        box-shadow .2s ease;
+        }
+
+        .bus-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, .09);
+        }
+
+        .bus-name {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .operator {
+            color: #667085;
+            margin: 0 0 8px;
+        }
+
+        .bus-type {
+            display: inline-block;
+            background: #f0eaff;
+            color: #5b2be0;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .time-label {
+            color: #667085;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .time {
+            margin: 0 0 6px;
+        }
+
+        .city {
+            color: #172033;
+            font-weight: 500;
+        }
+
+        .fare-label {
+            color: #667085;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .fare {
+            margin: 0 0 8px;
+        }
+
+        .available {
+            color: #147a42;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .select-seat-btn {
+            display: inline-block;
+        }
+
+        .select-seat-btn button {
+            min-width: 130px;
+        }
+
+        .empty-card {
+            text-align: center;
+            padding: 35px;
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                margin: 20px auto;
+                padding: 0 12px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body class="app-body">
+
+
+<div class="container">
+
+
+    <!-- ==========================================
+         NAVIGATION
+    =========================================== -->
+
+    <div class="nav">
+
+        <a th:href="@{/search}">
+            ← New Search
+        </a>
+
+        <a th:href="@{/my-bookings}">
+            My Bookings
+        </a>
+
+    </div>
+
+
+    <!-- ==========================================
+         PAGE TITLE
+    =========================================== -->
+
+    <h1>
+        Available Buses
+    </h1>
+
+
+    <!-- ==========================================
+         TRAVEL DATE
+    =========================================== -->
+
+    <p class="muted"
+       th:text="${travelDate}">
+        2026-08-14
+    </p>
+
+
+    <!-- ==========================================
+         NO BUSES
+    =========================================== -->
+
+    <div
+            th:if="${#lists.isEmpty(schedules)}"
+            class="card empty-card">
+
+        <h2>
+            No buses found
+        </h2>
+
+        <p class="muted">
+            No buses are available for this route/date.
+        </p>
+
+        <a th:href="@{/search}">
+
+            <button type="button">
+                Search Again
+            </button>
+
+        </a>
+
+    </div>
+
+
+    <!-- ==========================================
+         BUS RESULTS
+    =========================================== -->
+
+    <div
+            th:each="s : ${schedules}"
+            class="card bus-card">
+
+
+        <div class="grid">
+
+
+            <!-- ======================================
+                 BUS DETAILS
+            ======================================= -->
+
+            <div>
+
+                <h2
+                        class="bus-name"
+                        th:text="${s.bus.busName}">
+
+                    TripNest Express
+
+                </h2>
+
+
+                <p
+                        class="operator"
+                        th:text="${s.bus.operatorName}">
+
+                    TripNest Travels
+
+                </p>
+
+
+                <span
+                        class="bus-type"
+                        th:text="${s.bus.busType}">
+
+                    AC_SLEEPER
+
+                </span>
+
+            </div>
+
+
+            <!-- ======================================
+                 DEPARTURE
+            ======================================= -->
+
+            <div>
+
+                <p class="time-label">
+                    Departure
+                </p>
+
+                <h3
+                        class="time"
+                        th:text="${s.departureTime}">
+
+                    21:00
+
+                </h3>
+
+                <span
+                        class="city"
+                        th:text="${s.route.sourceCity.name}">
+
+                    Hyderabad
+
+                </span>
+
+            </div>
+
+
+            <!-- ======================================
+                 ARRIVAL
+            ======================================= -->
+
+            <div>
+
+                <p class="time-label">
+                    Arrival
+                </p>
+
+                <h3
+                        class="time"
+                        th:text="${s.arrivalTime}">
+
+                    07:30
+
+                </h3>
+
+                <span
+                        class="city"
+                        th:text="${s.route.destinationCity.name}">
+
+                    Bengaluru
+
+                </span>
+
+            </div>
+
+
+            <!-- ======================================
+                 FARE + SEATS + BUTTON
+            ======================================= -->
+
+            <div>
+
+                <p class="fare-label">
+                    Fare / Seat
+                </p>
+
+                <h3 class="fare">
+
+                    ₹
+
+                    <span th:text="${s.fare}">
+                        999
+                    </span>
+
+                </h3>
+
+
+                <p
+                        class="available"
+                        th:text="${s.availableSeats + ' seats available'}">
+
+                    40 seats available
+
+                </p>
+
+
+                <!-- IMPORTANT:
+                     This URL matches:
+                     @GetMapping("/booking/seats/{scheduleId}")
+                     -->
+
+                <a
+                        class="select-seat-btn"
+                        th:href="@{/booking/seats/{scheduleId}(scheduleId=${s.id})}">
+
+                    <button type="button">
+                        Select Seats
+                    </button>
+
+                </a>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<script
+        th:src="@{/js/tripnest.js}"
+        src="/js/tripnest.js">
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TripNest | Payment</title>
+<style>
+body{font-family:Inter,Arial,sans-serif;background:#f6f8fb;margin:0;color:#172033}.container{max-width:780px;margin:45px auto;padding:0 18px}.card{background:#fff;border-radius:18px;padding:30px;box-shadow:0 8px 30px rgba(0,0,0,.07)}
+.summary{background:#f8fafc;border-radius:12px;padding:18px;margin:20px 0}.row{display:flex;justify-content:space-between;padding:8px 0}.total{font-size:24px;font-weight:800;border-top:1px solid #e5e7eb;margin-top:10px;padding-top:15px}.success{color:#147a42}.muted{color:#667085}.btn{width:100%;padding:14px;border:0;border-radius:10px;background:#2563eb;color:white;font-size:16px;font-weight:700;cursor:pointer}.btn.secondary{background:#475467}.btn.danger{background:#b42318}.btn:disabled{opacity:.55;cursor:not-allowed}.method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.method{border:1px solid #d0d5dd;border-radius:10px;padding:12px;text-align:center;cursor:pointer}.method.active{border:2px solid #2563eb;background:#eff6ff}.error{background:#fff0f0;color:#a40000;padding:12px;border-radius:10px;margin:12px 0;display:none}.notice{background:#eff8ff;color:#175cd3;padding:14px;border-radius:10px;margin:15px 0}.back{display:inline-block;margin-bottom:15px;color:#2563eb;text-decoration:none}@media(max-width:600px){.method-grid{grid-template-columns:1fr 1fr}}
+</style><link rel="stylesheet" th:href="@{/css/tripnest.css}" href="/css/tripnest.css">
+</head>
+<body class="app-body"><div class="container">
+<a class="back" th:href="@{'/booking/'+${booking.id}+'/passengers'}">← Back to passenger details</a>
+<div class="card"><h1>Payment</h1><p class="muted">Booking <b th:text="${booking.bookingCode}"></b></p>
+<div class="summary">
+<div class="row"><span>Base fare</span><b>₹<span th:text="${booking.baseFare}"></span></b></div>
+<div class="row"><span>Convenience fee</span><b>₹<span th:text="${booking.convenienceFee}"></span></b></div>
+<div class="row" th:if="${booking.discount != null and booking.discount > 0}"><span>Discount</span><b class="success">-₹<span th:text="${booking.discount}"></span></b></div>
+<div class="row" th:if="${booking.offer != null}"><span>Offer</span><b class="success" th:text="${booking.offer.code}"></b></div>
+<div class="row total"><span>Total</span><span>₹<span th:text="${booking.totalAmount}"></span></span></div></div>
+<div class="notice"><b>Development payment mode</b><br>No Razorpay account or API key is required. This simulator lets you test the complete payment → booking → ticket workflow locally.</div>
+<h3>Select payment method</h3>
+<div class="method-grid">
+<label class="method active"><input type="radio" name="method" value="UPI" checked> UPI</label>
+<label class="method"><input type="radio" name="method" value="CREDIT_CARD"> Card</label>
+<label class="method"><input type="radio" name="method" value="DEBIT_CARD"> Debit Card</label>
+<label class="method"><input type="radio" name="method" value="NET_BANKING"> Net Banking</label>
+<label class="method"><input type="radio" name="method" value="WALLET"> Wallet</label>
+<label class="method"><input type="radio" name="method" value="CASH"> Cash</label>
+</div>
+<div id="error" class="error"></div>
+<button id="pay" class="btn">Simulate Successful Payment</button>
+<button id="fail" class="btn danger" style="margin-top:10px">Simulate Failed Payment</button>
+<p id="status" class="muted" style="text-align:center;margin-top:15px"></p>
+</div></div>
+<script th:inline="javascript">
+const bookingId=/*[[${booking.id}]]*/0; const csrfToken=/*[[${_csrf.token}]]*/''; const csrfHeader=/*[[${_csrf.headerName}]]*/'X-CSRF-TOKEN';
+const headers={[csrfHeader]:csrfToken,'Accept':'application/json'}; const pay=document.getElementById('pay'),fail=document.getElementById('fail'),error=document.getElementById('error'),status=document.getElementById('status');
+function selected(){return document.querySelector('input[name=method]:checked').value} function showError(m){error.textContent=m;error.style.display='block'}
+document.querySelectorAll('.method').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('.method').forEach(y=>y.classList.remove('active'));x.classList.add('active')}));
+async function post(url){const r=await fetch(url,{method:'POST',headers});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.message||'Request failed');return d}
+pay.onclick=async()=>{error.style.display='none';pay.disabled=true;fail.disabled=true;status.textContent='Creating payment…';try{const p=await post('/payment/'+bookingId+'/mock/create?paymentMethod='+encodeURIComponent(selected()));status.textContent='Processing payment…';const done=await post('/payment/mock/'+p.paymentId+'/success');window.location.href=done.redirect}catch(e){showError(e.message);pay.disabled=false;fail.disabled=false;status.textContent=''}};
+fail.onclick=async()=>{error.style.display='none';pay.disabled=true;fail.disabled=true;status.textContent='Simulating payment failure…';try{const p=await post('/payment/'+bookingId+'/mock/create?paymentMethod='+encodeURIComponent(selected()));const failed=await post('/payment/mock/'+p.paymentId+'/fail?reason='+encodeURIComponent('Customer simulated a failed payment'));showError(failed.message||'Payment failed. Your seats have been released.');status.textContent='You can return and retry payment.';pay.disabled=false;fail.disabled=false}catch(e){showError(e.message);pay.disabled=false;fail.disabled=false;status.textContent=''}};
+</script><script th:src="@{/js/tripnest.js}" src="/js/tripnest.js"></script>
+</body></html>
